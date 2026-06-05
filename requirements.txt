@@ -1,0 +1,9 @@
+flask==3.0.3
+dnspython==2.6.1
+cryptography==42.0.8
+requests==2.32.3
+pywebview
+pyinstaller
+pyobjc-core
+pyobjc-framework-Cocoa
+pyobjc-framework-WebKit

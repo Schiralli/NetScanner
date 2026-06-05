@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetScanner — Network & Security Diagnostics</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* CSS Variables & Themes */
+    :root {
+      --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      --accent-color: #007AFF;
+      --accent-hover: #0063CC;
+      
+      /* Light Theme Colors */
+      --main-bg: #F5F5F7;
+      --sidebar-bg: rgba(242, 242, 247, 0.85);
+      --card-bg: #FFFFFF;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --input-bg: #FFFFFF;
+      --text-primary: #1D1D1F;
+      --text-secondary: #86868B;
+      --text-tertiary: #AEAEB2;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 14px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 30px rgba(0,0,0,0.06), 0 1px 8px rgba(0,0,0,0.04);
+      
+      /* Status Tags */
+      --tag-info-bg: #E8F2FF;
+      --tag-info-text: #007AFF;
+      --tag-success-bg: #EAF9EE;
+      --tag-success-text: #34C759;
+      --tag-warning-bg: #FFF3E5;
+      --tag-warning-text: #FF9500;
+      --tag-danger-bg: #FFEBEA;
+      --tag-danger-text: #FF3B30;
+      --tag-gray-bg: #F2F2F7;
+      --tag-gray-text: #8E8E93;
+
+      --code-bg: #F5F5F7;
+      --code-text: #1D1D1F;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Dark Theme Colors */
+        --main-bg: #161617;
+        --sidebar-bg: rgba(28, 28, 30, 0.85);
+        --card-bg: #222224;
+        --border-color: rgba(255, 255, 255, 0.08);
+        --input-bg: #2C2C2E;
+        --text-primary: #F5F5F7;
+        --text-secondary: #A1A1A6;
+        --text-tertiary: #636366;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
+        --shadow-md: 0 6px 18px rgba(0,0,0,0.25), 0 1px 3px rgba(0,0,0,0.15);
+        --shadow-lg: 0 15px 40px rgba(0,0,0,0.3), 0 1px 10px rgba(0,0,0,0.2);
+        
+        --tag-info-bg: rgba(0, 122, 255, 0.15);
+        --tag-info-text: #0A84FF;
+        --tag-success-bg: rgba(52, 199, 89, 0.15);
+        --tag-success-text: #30D158;
+        --tag-warning-bg: rgba(255, 149, 0, 0.15);
+        --tag-warning-text: #FF9F0A;
+        --tag-danger-bg: rgba(255, 59, 48, 0.15);
+        --tag-danger-text: #FF453A;
+        --tag-gray-bg: #2C2C2E;
+        --tag-gray-text: #8E8E93;
+
+        --code-bg: #1C1C1E;
+        --code-text: #E5E5EA;
+      }
+    }
+
+    /* Core Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--main-bg);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Apple Window UI */
+    .app-window {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sidebar Styling */
+    .sidebar {
+      width: 280px;
+      background-color: var(--sidebar-bg);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    /* Decorative Traffic Lights */
+    .traffic-lights {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding-left: 8px;
+    }
+
+    .light {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      position: relative;
+    }
+    
+    .light-red { background-color: #FF5F56; }
+    .light-yellow { background-color: #FFBD2E; }
+    .light-green { background-color: #27C93F; }
+
+    /* Scan Input Section */
+    .scan-box {
+      margin-bottom: 24px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .target-input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--input-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .target-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 11px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .scan-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--accent-color);
+      color: white;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .scan-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .scan-btn:active {
+      transform: scale(0.98);
+    }
+
+    .scan-btn:disabled {
+      background-color: var(--tag-gray-text);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Sidebar Navigation Links */
+    .nav-section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      padding-left: 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .nav-item:hover {
+        background-color: rgba(255, 255, 255, 0.04);
+      }
+    }
+
+    .nav-item.active {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    /* Sidebar History Section */
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-secondary);
+    }
+
+    .history-item:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+      color: var(--text-primary);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .history-item:hover {
+        background-color: rgba(255, 255, 255, 0.04);
+      }
+    }
+
+    .history-item-details {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-grow: 1;
+    }
+
+    .history-item-details span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      opacity: 0;
+      padding: 2px;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .history-item:hover .history-delete-btn {
+      opacity: 1;
+    }
+
+    .history-delete-btn:hover {
+      color: var(--tag-danger-text);
+      background-color: rgba(255, 59, 48, 0.1);
+    }
+
+    .empty-state-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 8px;
+      font-style: italic;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: var(--main-bg);
+    }
+
+    /* Content Header */
+    .content-header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .app-title {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+
+    .target-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background-color: var(--tag-gray-bg);
+      color: var(--tag-gray-text);
+      width: fit-content;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .action-btn-secondary {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .action-btn-secondary:hover {
+      background-color: var(--main-bg);
+      border-color: var(--text-tertiary);
+    }
+
+    /* Segmented Navigation Bar (Apple Tabs style) */
+    .tab-bar-container {
+      padding: 12px 32px 0 32px;
+      background-color: var(--main-bg);
+      flex-shrink: 0;
+    }
+
+    .tab-bar {
+      display: inline-flex;
+      background-color: rgba(120, 120, 128, 0.1);
+      border-radius: 9px;
+      padding: 2px;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .tab-button {
+      padding: 6px 16px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tab-button.active {
+      background-color: var(--card-bg);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 1px rgba(0,0,0,0.02);
+    }
+
+    /* Tab Contents Wrapper */
+    .tab-views {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout Cards & Grids */
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .widget-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .widget-card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .widget-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .widget-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .widget-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+
+    .widget-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Status Badge styling */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-info { background-color: var(--tag-info-bg); color: var(--tag-info-text); }
+    .badge-success { background-color: var(--tag-success-bg); color: var(--tag-success-text); }
+    .badge-warning { background-color: var(--tag-warning-bg); color: var(--tag-warning-text); }
+    .badge-danger { background-color: var(--tag-danger-bg); color: var(--tag-danger-text); }
+    .badge-gray { background-color: var(--tag-gray-bg); color: var(--tag-gray-text); }
+
+    /* Tables & Lists */
+    .data-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .data-table th {
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: rgba(0,0,0,0.01);
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      .data-table th {
+        background-color: rgba(255,255,255,0.01);
+      }
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover td {
+      background-color: rgba(0,0,0,0.01);
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      .data-table tr:hover td {
+        background-color: rgba(255,255,255,0.01);
+      }
+    }
+
+    /* Clipboard Copy Action */
+    .copyable-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--accent-color);
+      background-color: rgba(0, 122, 255, 0.08);
+    }
+
+    /* SSL Certificate Tree Component (Apple Keychain style) */
+    .cert-hierarchy {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      border-left: 2px solid var(--border-color);
+      margin-bottom: 24px;
+      margin-left: 8px;
+    }
+
+    .cert-node {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background-color: var(--main-bg);
+      border: 1px solid var(--border-color);
+      font-size: 13px;
+      font-weight: 500;
+      width: fit-content;
+    }
+
+    .cert-node.leaf {
+      background-color: var(--tag-info-bg);
+      border-color: rgba(0, 122, 255, 0.2);
+      color: var(--tag-info-text);
+      font-weight: 600;
+    }
+
+    .cert-details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    /* Security Score Circle Component */
+    .score-container {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .circle-chart {
+      position: relative;
+      width: 100px;
+      height: 100px;
+    }
+
+    .circle-chart-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .circle-bg {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 8px;
+    }
+
+    .circle-progress {
+      fill: none;
+      stroke: var(--accent-color);
+      stroke-width: 8px;
+      stroke-linecap: round;
+      transition: stroke-dasharray 0.8s ease;
+    }
+
+    .circle-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .circle-subtext {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .score-explanation {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-grade {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent-color);
+      letter-spacing: -1px;
+    }
+
+    /* Ports Scanner Grid Component */
+    .port-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .port-card {
+      background-color: var(--main-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .port-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: var(--color-gray);
+    }
+
+    .port-card.open {
+      background-color: rgba(52, 199, 89, 0.04);
+      border-color: rgba(52, 199, 89, 0.15);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .port-card.open {
+        background-color: rgba(48, 209, 88, 0.06);
+        border-color: rgba(48, 209, 88, 0.25);
+      }
+    }
+
+    .port-card.open::before {
+      background-color: var(--color-success);
+    }
+
+    .port-num {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    .port-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* Terminal Console logs styling */
+    .terminal-console {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      overflow-x: auto;
+      max-height: 250px;
+      white-space: pre-wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Diagnostics summary table */
+    .rtt-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .rtt-stat-card {
+      background-color: var(--main-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .rtt-stat-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .rtt-stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* Skeleton Loading Placeholder */
+    .skeleton-loader {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .skeleton-bar {
+      height: 14px;
+      background: linear-gradient(90deg, var(--border-color) 25%, var(--main-bg) 50%, var(--border-color) 75%);
+      background-size: 200% 100%;
+      animation: loading-shimmer 1.5s infinite;
+      border-radius: 4px;
+      width: 100%;
+    }
+
+    .skeleton-bar.title { width: 35%; height: 20px; }
+    .skeleton-bar.text-short { width: 60%; }
+    .skeleton-bar.card-body { height: 120px; border-radius: 12px; }
+
+    @keyframes loading-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Loading overlay inside main panels during scan */
+    .panel-loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 10;
+      border-radius: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .panel-loading-overlay {
+        background-color: rgba(22, 22, 23, 0.7);
+      }
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(0, 122, 255, 0.15);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .overlay-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Toasts/Alert system notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .toast {
+      background-color: var(--card-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-color);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideInRight 0.25s ease forwards;
+    }
+
+    .toast.success { border-left-color: var(--color-success); }
+    .toast.error { border-left-color: var(--color-danger); }
+    .toast.warning { border-left-color: var(--color-warning); }
+
+    @keyframes slideInRight {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast.hide {
+      animation: slideOutRight 0.2s ease forwards;
+    }
+
+    @keyframes slideOutRight {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
+
+    /* Welcome state styling */
+    .welcome-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      max-width: 450px;
+      margin: 0 auto;
+      padding-bottom: 60px;
+    }
+
+    .welcome-icon-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #007AFF, #00C7FF);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.25);
+    }
+
+    .welcome-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+
+    .welcome-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .welcome-shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .welcome-shortcut-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .welcome-shortcut-btn:hover {
+      background-color: var(--main-bg);
+      border-color: var(--text-secondary);
+      transform: translateY(-1px);
+    }
+
+    /* Custom scrollbar adjustments */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+      }
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-window">
+    
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <!-- Decorator buttons resembling macOS Traffic Lights -->
+      <div class="traffic-lights">
+        <div class="light light-red"></div>
+        <div class="light light-yellow"></div>
+        <div class="light light-green"></div>
+      </div>
+      
+      <!-- Target input scan form -->
+      <div class="scan-box">
+        <div class="input-wrapper">
+          <label class="section-title" for="scan-target">Target Domain / IP</label>
+          <div style="position: relative;">
+            <i data-lucide="globe" class="search-icon" style="width: 16px; height: 16px;"></i>
+            <input type="text" id="scan-target" class="target-input" placeholder="e.g. google.com" autocomplete="off">
+          </div>
+          <button type="button" id="start-scan-btn" class="scan-btn">
+            <i data-lucide="play" style="width: 14px; height: 14px;"></i>
+            <span>Scan Domain</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Menu Navigation -->
+      <nav class="nav-section">
+        <h2 class="section-title">Navigation</h2>
+        <ul class="nav-list">
+          <li>
+            <div class="nav-item active" data-view="dashboard">
+              <i data-lucide="layout-dashboard" style="width: 16px; height: 16px;"></i>
+              <span>Dashboard</span>
+            </div>
+          </li>
+          <li>
+            <div class="nav-item" data-view="dns">
+              <i data-lucide="database" style="width: 16px; height: 16px;"></i>
+              <span>DNS Lookup</span>
+            </div>
+          </li>
+          <li>
+            <div class="nav-item" data-view="ssl">
+              <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+              <span>SSL Certificate</span>
+            </div>
+          </li>
+          <li>
+            <div class="nav-item" data-view="security">
+              <i data-lucide="lock" style="width: 16px; height: 16px;"></i>
+              <span>Security Check</span>
+            </div>
+          </li>
+          <li>
+            <div class="nav-item" data-view="diagnostics">
+              <i data-lucide="activity" style="width: 16px; height: 16px;"></i>
+              <span>Diagnostics</span>
+            </div>
+          </li>
+        </ul>
+      </nav>
+      
+      <!-- Scan History -->
+      <div class="nav-section" style="flex-grow: 1;">
+        <h2 class="section-title">Recent Scans</h2>
+        <ul id="history-container" class="history-list">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+      <!-- App Version Footer -->
+      <div style="font-size: 11px; color: var(--text-tertiary); text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color); font-weight: 500; display: flex; flex-direction: column; gap: 4px;">
+        <span>Version 1.0.0</span>
+        <span style="font-size: 10px; color: var(--text-secondary); opacity: 0.85; margin-top: 2px;">Created by Luke Schiralli</span>
+        <a href="mailto:lschiralli@gmail.com" style="font-size: 10px; color: var(--accent-color); text-decoration: none; word-break: break-all; opacity: 0.95;">lschiralli@gmail.com</a>
+      </div>
+    </aside>
+    
+    <!-- Right Content Area -->
+    <main class="main-content">
+      
+      <!-- Main Content Header -->
+      <header class="content-header">
+        <div class="header-left">
+          <h1 class="app-title" id="display-title">NetScanner</h1>
+          <div class="target-badge" id="target-badge" style="display: none;">
+            <i data-lucide="globe-2" style="width: 12px; height: 12px;"></i>
+            <span id="target-badge-text">No target loaded</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="export-json-btn" class="action-btn-secondary" disabled>
+            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+            <span>Export JSON</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- App Content Views (Tab switcher views) -->
+      <div class="tab-views" id="views-container">
+        
+        <!-- Welcome / Empty State View -->
+        <div id="welcome-view" class="welcome-container">
+          <div class="welcome-icon-box">
+            <i data-lucide="radar" style="width: 36px; height: 36px;"></i>
+          </div>
+          <h2 class="welcome-title">Welcome to NetScanner</h2>
+          <p class="welcome-desc">
+            Analyze DNS resolution records, inspect SSL certificates, audit SPF/DMARC policies, scan diagnostic ports, and test network ping times. Enter a domain name above to get started.
+          </p>
+          <div class="welcome-shortcut-list">
+            <h3 class="section-title" style="text-align: left; padding: 0 0 4px 4px;">Quick Scan Targets</h3>
+            <button class="welcome-shortcut-btn" onclick="triggerQuickScan('google.com')">
+              <span>google.com</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+            </button>
+            <button class="welcome-shortcut-btn" onclick="triggerQuickScan('github.com')">
+              <span>github.com</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+            </button>
+            <button class="welcome-shortcut-btn" onclick="triggerQuickScan('wikipedia.org')">
+              <span>wikipedia.org</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Dashboard View -->
+        <div id="dashboard-view" class="tab-view">
+          <div class="widget-grid">
+            <!-- DNS Overview Card -->
+            <div class="widget-card" onclick="switchTab('dns')">
+              <div class="widget-header">
+                <span class="widget-label">DNS RECORDS</span>
+                <div class="widget-icon" style="background-color: var(--tag-info-bg); color: var(--tag-info-text)">
+                  <i data-lucide="database" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="widget-val" id="val-dns-count">-</div>
+              <div class="widget-label" id="lbl-dns-summary">No scan performed yet</div>
+            </div>
+
+            <!-- SSL Certificate Card -->
+            <div class="widget-card" onclick="switchTab('ssl')">
+              <div class="widget-header">
+                <span class="widget-label">SSL SECURITY</span>
+                <div class="widget-icon" id="icon-ssl" style="background-color: var(--tag-gray-bg); color: var(--tag-gray-text)">
+                  <i data-lucide="shield-check" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="widget-val" id="val-ssl-days">-</div>
+              <div class="widget-label" id="lbl-ssl-summary">No certificate loaded</div>
+            </div>
+
+            <!-- Security Grade Card -->
+            <div class="widget-card" onclick="switchTab('security')">
+              <div class="widget-header">
+                <span class="widget-label">SECURITY GRADE</span>
+                <div class="widget-icon" id="icon-security-grade" style="background-color: var(--tag-gray-bg); color: var(--tag-gray-text)">
+                  <i data-lucide="lock" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="widget-val" id="val-security-grade">-</div>
+              <div class="widget-label" id="lbl-security-summary">No audit records found</div>
+            </div>
+
+            <!-- Ping latency Card -->
+            <div class="widget-card" onclick="switchTab('diagnostics')">
+              <div class="widget-header">
+                <span class="widget-label">PING LATENCY</span>
+                <div class="widget-icon" id="icon-ping" style="background-color: var(--tag-gray-bg); color: var(--tag-gray-text)">
+                  <i data-lucide="activity" style="width: 18px; height: 18px;"></i>
+                </div>
+              </div>
+              <div class="widget-val" id="val-ping-latency">-</div>
+              <div class="widget-label" id="lbl-ping-summary">Host status unknown</div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px;">
+            <!-- Domain Info Overview -->
+            <div class="card" style="margin-bottom: 0;">
+              <h2 class="card-title">
+                <i data-lucide="info" style="width: 16px; height: 16px;"></i>
+                <span>Domain Information</span>
+              </h2>
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary); width: 140px;">IPv4 Address (A)</td>
+                    <td id="info-ipv4" class="copyable-wrapper">-</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary);">IPv6 Address (AAAA)</td>
+                    <td id="info-ipv6" class="copyable-wrapper">-</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary);">Primary Mail Server (MX)</td>
+                    <td id="info-mx" class="copyable-wrapper">-</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary);">Name Server (NS)</td>
+                    <td id="info-ns" class="copyable-wrapper">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Diagnostics Overview -->
+            <div class="card" style="margin-bottom: 0;">
+              <h2 class="card-title">
+                <i data-lucide="activity" style="width: 16px; height: 16px;"></i>
+                <span>Diagnostics Summary</span>
+              </h2>
+              <table class="data-table">
+                <tbody>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary); width: 140px;">Open Ports</td>
+                    <td id="info-ports" class="copyable-wrapper">0 ports open</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary);">Packet Loss</td>
+                    <td id="info-ping-loss" class="copyable-wrapper">-</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary);">SPF Security Check</td>
+                    <td id="info-spf">-</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: 500; color: var(--text-secondary);">DMARC Policy</td>
+                    <td id="info-dmarc">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. DNS Lookup View -->
+        <div id="dns-view" class="tab-view">
+          <div class="card">
+            <h2 class="card-title" style="justify-content: space-between;">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="database" style="width: 16px; height: 16px;"></i>
+                <span>DNS Resource Records</span>
+              </span>
+            </h2>
+            <div class="data-table-wrapper">
+              <table class="data-table" id="dns-table">
+                <thead>
+                  <tr>
+                    <th style="width: 120px;">Record Type</th>
+                    <th>Resolved Content / Target Value</th>
+                    <th style="width: 80px; text-align: center;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dns-table-body">
+                  <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-secondary); padding: 32px 0;">No DNS records resolved. Enter target and scan.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. SSL Certificate View -->
+        <div id="ssl-view" class="tab-view">
+          <div class="card">
+            <h2 class="card-title">
+              <i data-lucide="network" style="width: 16px; height: 16px;"></i>
+              <span>Certificate Trust Hierarchy</span>
+            </h2>
+            <div class="cert-hierarchy" id="ssl-trust-chain">
+              <div class="cert-node">Root Certification Authority (Calculated)</div>
+              <div class="cert-node">Intermediate Secure Server CA</div>
+              <div class="cert-node leaf" id="leaf-node-title">Hostname Cert</div>
+            </div>
+          </div>
+
+          <div class="cert-details-grid">
+            <div class="card">
+              <h2 class="card-title">
+                <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+                <span>Subject Details (Owner)</span>
+              </h2>
+              <table class="data-table" id="ssl-subject-table">
+                <tbody>
+                  <tr><td colspan="2" style="text-align: center; color: var(--text-secondary);">No details loaded.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">
+                <i data-lucide="award" style="width: 16px; height: 16px;"></i>
+                <span>Issuer Details (Authority)</span>
+              </h2>
+              <table class="data-table" id="ssl-issuer-table">
+                <tbody>
+                  <tr><td colspan="2" style="text-align: center; color: var(--text-secondary);">No details loaded.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px;">
+            <h2 class="card-title">
+              <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+              <span>Security & Encryption Info</span>
+            </h2>
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <td style="font-weight: 500; color: var(--text-secondary); width: 180px;">Validity Period</td>
+                  <td id="ssl-validity">-</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500; color: var(--text-secondary);">Connection Protocol</td>
+                  <td id="ssl-protocol">-</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500; color: var(--text-secondary);">Cipher Suite Used</td>
+                  <td id="ssl-cipher" style="font-family: var(--font-mono); font-size: 12px;">-</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500; color: var(--text-secondary);">Signature Algorithm</td>
+                  <td id="ssl-signature-algo" style="font-family: var(--font-mono); font-size: 12px;">-</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500; color: var(--text-secondary);">Serial Number</td>
+                  <td id="ssl-serial" style="font-family: var(--font-mono); font-size: 12px;">-</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 500; color: var(--text-secondary);">Subject Alternative Names</td>
+                  <td>
+                    <div id="ssl-sans-list" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; padding: 4px 0;">
+                      -
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. Security Check View -->
+        <div id="security-view" class="tab-view">
+          <div class="card">
+            <h2 class="card-title">
+              <i data-lucide="gauge" style="width: 16px; height: 16px;"></i>
+              <span>Security Posture Scoring</span>
+            </h2>
+            <div class="score-container">
+              <div class="circle-chart">
+                <svg class="circle-chart-svg" viewBox="0 0 36 36">
+                  <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path class="circle-progress" id="score-progress-bar" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div class="circle-text">
+                  <span id="score-text-val">0</span>
+                  <div class="circle-subtext">/100</div>
+                </div>
+              </div>
+              <div class="score-explanation">
+                <div class="score-grade" id="score-grade-text">Grade F</div>
+                <div style="font-size: 13px; color: var(--text-secondary);" id="score-description">
+                  Audit headers and security records.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email Security & SPF/DMARC -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px;">
+            <div class="card" style="margin-bottom: 0;">
+              <h2 class="card-title" style="justify-content: space-between;">
+                <span>SPF Audit</span>
+                <span class="badge badge-gray" id="badge-spf">Unknown</span>
+              </h2>
+              <div id="spf-record-details" style="font-size: 13px; line-height: 1.5; color: var(--text-secondary);">
+                No record parsed yet.
+              </div>
+              <div id="spf-warnings" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <div class="card" style="margin-bottom: 0;">
+              <h2 class="card-title" style="justify-content: space-between;">
+                <span>DMARC Policy Audit</span>
+                <span class="badge badge-gray" id="badge-dmarc">Unknown</span>
+              </h2>
+              <div id="dmarc-record-details" style="font-size: 13px; line-height: 1.5; color: var(--text-secondary);">
+                No record parsed yet.
+              </div>
+              <div id="dmarc-warnings" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+          </div>
+
+          <!-- HTTP Security Headers -->
+          <div class="card">
+            <h2 class="card-title">
+              <i data-lucide="shield-alert" style="width: 16px; height: 16px;"></i>
+              <span>HTTP Security Headers Analysis</span>
+            </h2>
+            <div class="data-table-wrapper">
+              <table class="data-table" id="headers-table">
+                <thead>
+                  <tr>
+                    <th>Header</th>
+                    <th style="width: 100px;">Status</th>
+                    <th>Current Value</th>
+                    <th style="width: 80px; text-align: center;">Score</th>
+                  </tr>
+                </thead>
+                <tbody id="headers-table-body">
+                  <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 32px 0;">No HTTP response headers parsed. Run a scan.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- All HTTP Headers Disclosure -->
+          <details class="card" style="padding: 12px 20px;">
+            <summary style="font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text-primary); outline: none;">
+              Raw HTTP Headers Disclosure
+            </summary>
+            <div style="margin-top: 16px;">
+              <pre class="terminal-console" id="raw-headers-output" style="max-height: 400px; margin-bottom: 0;">No headers loaded.</pre>
+            </div>
+          </details>
+        </div>
+
+        <!-- 5. Diagnostics View -->
+        <div id="diagnostics-view" class="tab-view">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px;">
+            <!-- Ping diagnostics -->
+            <div class="card" style="margin-bottom: 0;">
+              <h2 class="card-title" style="justify-content: space-between;">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="activity" style="width: 16px; height: 16px;"></i>
+                  <span>Ping Latency</span>
+                </span>
+                <span class="badge badge-gray" id="badge-ping">Offline</span>
+              </h2>
+              
+              <div class="rtt-summary-grid">
+                <div class="rtt-stat-card">
+                  <div class="rtt-stat-val" id="ping-min">-</div>
+                  <div class="rtt-stat-label">Min</div>
+                </div>
+                <div class="rtt-stat-card">
+                  <div class="rtt-stat-val" id="ping-avg">-</div>
+                  <div class="rtt-stat-label">Avg</div>
+                </div>
+                <div class="rtt-stat-card">
+                  <div class="rtt-stat-val" id="ping-max">-</div>
+                  <div class="rtt-stat-label">Max</div>
+                </div>
+                <div class="rtt-stat-card">
+                  <div class="rtt-stat-val" id="ping-mdev">-</div>
+                  <div class="rtt-stat-label">Stddev</div>
+                </div>
+              </div>
+              
+              <div style="margin-top: 16px;">
+                <div style="font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px;">Raw Terminal Output</div>
+                <pre class="terminal-console" id="ping-output" style="height: 140px;">No ping tests executed.</pre>
+              </div>
+            </div>
+
+            <!-- Port Scanner -->
+            <div class="card" style="margin-bottom: 0;">
+              <h2 class="card-title">
+                <i data-lucide="server" style="width: 16px; height: 16px;"></i>
+                <span>Port Scanner (Common Diagnostic Ports)</span>
+              </h2>
+              <div class="port-grid" id="port-grid-container">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification Area -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Logic JS -->
+  <script>
+    // Global App State
+    const state = {
+      target: "",
+      currentView: "dashboard",
+      isScanning: false,
+      results: {
+        dns: null,
+        ssl: null,
+        security: null,
+        ping: null,
+        ports: null
+      },
+      history: []
+    };
+
+    // Initialize Lucide Icons
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      loadHistory();
+      renderHistory();
+      
+      // Wire sidebar navigation clicks
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.addEventListener("click", (e) => {
+          const viewId = item.getAttribute("data-view");
+          switchTab(viewId);
+        });
+      });
+      
+      // Target input enter trigger
+      document.getElementById("scan-target").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          startScan();
+        }
+      });
+      
+      // Scan button trigger
+      document.getElementById("start-scan-btn").addEventListener("click", () => {
+        startScan();
+      });
+
+      // Export JSON trigger
+      document.getElementById("export-json-btn").addEventListener("click", () => {
+        exportResultsJson();
+      });
+      
+      // Initialize layout with empty state / welcome
+      showView("welcome");
+    });
+
+    // switchTab handles toggling views
+    function switchTab(viewId) {
+      if (!state.target) {
+        showToast("Please enter a domain and start a scan first.", "warning");
+        return;
+      }
+      
+      // Update sidebar highlight
+      document.querySelectorAll(".nav-item").forEach(item => {
+        if (item.getAttribute("data-view") === viewId) {
+          item.classList.add("active");
+        } else {
+          item.classList.remove("active");
+        }
+      });
+      
+      showView(viewId);
+    }
+
+    function showView(viewId) {
+      state.currentView = viewId;
+      
+      // Hide welcome
+      document.getElementById("welcome-view").style.display = (viewId === "welcome") ? "flex" : "none";
+      
+      // Toggle tabs
+      document.querySelectorAll(".tab-view").forEach(view => {
+        if (view.id === `${viewId}-view`) {
+          view.classList.add("active");
+        } else {
+          view.classList.remove("active");
+        }
+      });
+      
+      // Update titles
+      const targetStr = state.target ? ` — ${state.target}` : "";
+      document.getElementById("display-title").innerText = viewId === "welcome" ? "NetScanner" : viewId.toUpperCase();
+    }
+
+    // Trigger scan on predefined targets
+    function triggerQuickScan(domain) {
+      document.getElementById("scan-target").value = domain;
+      startScan();
+    }
+
+    // Scan Orchestrator (Fetches endpoints concurrently)
+    async function startScan() {
+      const input = document.getElementById("scan-target").value.trim();
+      if (!input) {
+        showToast("Please specify a valid hostname or domain.", "error");
+        return;
+      }
+
+      // Cleanup formatting
+      let cleanedTarget = input.replace(/^(https?:\/\/)?(www\.)?/, '').split('/')[0].split(':')[0].trim();
+      if (!cleanedTarget) {
+        showToast("Invalid target hostname format.", "error");
+        return;
+      }
+
+      state.target = cleanedTarget;
+      state.isScanning = true;
+      
+      // Reset state scan results
+      state.results = { dns: null, ssl: null, security: null, ping: null, ports: null };
+      
+      // UI Updates
+      document.getElementById("start-scan-btn").disabled = true;
+      document.getElementById("start-scan-btn").innerHTML = `<div class="spinner" style="width: 14px; height: 14px; border-width: 2px;"></div><span>Scanning...</span>`;
+      document.getElementById("target-badge-text").innerText = cleanedTarget;
+      document.getElementById("target-badge").style.display = "inline-flex";
+      document.getElementById("export-json-btn").disabled = true;
+
+      // Add to recent history
+      saveToHistory(cleanedTarget);
+      renderHistory();
+      
+      // Open dashboard view immediately
+      showView("dashboard");
+      
+      // Load Skeleton state in widgets
+      showLoadingWidgets();
+
+      // Launch requests concurrently
+      const scanPromises = [
+        runScanModule("dns", "/api/scan/dns", handleDnsResults),
+        runScanModule("ports", "/api/scan/ports", handlePortsResults),
+        runScanModule("ssl", "/api/scan/ssl", handleSslResults),
+        runScanModule("security", "/api/scan/security", handleSecurityResults),
+        runScanModule("ping", "/api/scan/ping", handlePingResults)
+      ];
+
+      // Wait for all to resolve
+      await Promise.allSettled(scanPromises);
+      
+      state.isScanning = false;
+      document.getElementById("start-scan-btn").disabled = false;
+      document.getElementById("start-scan-btn").innerHTML = `<i data-lucide="play" style="width: 14px; height: 14px;"></i><span>Scan Domain</span>`;
+      document.getElementById("export-json-btn").disabled = false;
+      
+      lucide.createIcons();
+      showToast(`Scan of ${cleanedTarget} completed successfully.`, "success");
+    }
+
+    // Helper to request a specific scan module
+    async function runScanModule(key, endpoint, callback) {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target: state.target })
+        });
+        const data = await response.json();
+        state.results[key] = data;
+        callback(data);
+      } catch (error) {
+        console.error(`Error scanning ${key}:`, error);
+        showToast(`Failed to scan ${key.toUpperCase()} details.`, "error");
+        handleModuleError(key);
+      }
+    }
+
+    function handleModuleError(key) {
+      const errorData = { status: "error", message: "Fetch failed." };
+      state.results[key] = errorData;
+      
+      if (key === "dns") {
+        document.getElementById("val-dns-count").innerText = "Error";
+        document.getElementById("lbl-dns-summary").innerText = "DNS resolve failed";
+        document.getElementById("dns-table-body").innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--tag-danger-text);">Failed to resolve DNS records.</td></tr>`;
+      } else if (key === "ssl") {
+        document.getElementById("val-ssl-days").innerText = "Offline";
+        document.getElementById("lbl-ssl-summary").innerText = "SSL Connection failed";
+        document.getElementById("icon-ssl").style.backgroundColor = "var(--tag-danger-bg)";
+        document.getElementById("icon-ssl").style.color = "var(--tag-danger-text)";
+      } else if (key === "security") {
+        document.getElementById("val-security-grade").innerText = "Error";
+        document.getElementById("lbl-security-summary").innerText = "Security audit failed";
+      } else if (key === "ping") {
+        document.getElementById("val-ping-latency").innerText = "Timeout";
+        document.getElementById("lbl-ping-summary").innerText = "No response from host";
+      } else if (key === "ports") {
+        document.getElementById("info-ports").innerText = "Scan failed";
+      }
+    }
+
+    // Skeleton loaders display
+    function showLoadingWidgets() {
+      // DNS card loading
+      document.getElementById("val-dns-count").innerHTML = `<span style="font-size: 14px; color: var(--text-secondary);">Querying...</span>`;
+      document.getElementById("lbl-dns-summary").innerText = "Fetching resource records";
+      
+      // SSL card loading
+      document.getElementById("val-ssl-days").innerHTML = `<span style="font-size: 14px; color: var(--text-secondary);">Verifying...</span>`;
+      document.getElementById("lbl-ssl-summary").innerText = "SSL TLS handshake negotiation";
+      
+      // Security score loading
+      document.getElementById("val-security-grade").innerHTML = `<span style="font-size: 14px; color: var(--text-secondary);">Auditing...</span>`;
+      document.getElementById("lbl-security-summary").innerText = "Evaluating HTTP headers & MX records";
+      
+      // Ping loading
+      document.getElementById("val-ping-latency").innerHTML = `<span style="font-size: 14px; color: var(--text-secondary);">Pinging...</span>`;
+      document.getElementById("lbl-ping-summary").innerText = "Transmitting ICMP packets";
+
+      // Reset text fields
+      document.getElementById("info-ipv4").innerText = "Resolving...";
+      document.getElementById("info-ipv6").innerText = "Resolving...";
+      document.getElementById("info-mx").innerText = "Resolving...";
+      document.getElementById("info-ns").innerText = "Resolving...";
+      document.getElementById("info-ports").innerText = "Scanning...";
+      document.getElementById("info-ping-loss").innerText = "Pinging...";
+      document.getElementById("info-spf").innerHTML = `<span class="badge badge-gray">Auditing...</span>`;
+      document.getElementById("info-dmarc").innerHTML = `<span class="badge badge-gray">Auditing...</span>`;
+
+      // Render ports loading state
+      const portGrid = document.getElementById("port-grid-container");
+      portGrid.innerHTML = "";
+      const commonPorts = [21, 22, 23, 25, 53, 80, 110, 143, 443, 3306, 3389, 8080];
+      commonPorts.forEach(port => {
+        portGrid.innerHTML += `
+          <div class="port-card">
+            <span class="port-num">${port}</span>
+            <span class="port-name">Scanning</span>
+            <div class="spinner" style="width: 12px; height: 12px; border-width: 1.5px;"></div>
+          </div>
+        `;
+      });
+
+      // Clear DNS Table
+      document.getElementById("dns-table-body").innerHTML = `
+        <tr>
+          <td colspan="3" style="text-align: center; padding: 24px;">
+            <div class="spinner" style="margin: 0 auto 12px auto;"></div>
+            <span>Fetching DNS zones and records...</span>
+          </td>
+        </tr>
+      `;
+    }
+
+    // 1. Handle DNS Callback
+    function handleDnsResults(data) {
+      if (data.status !== "success") return;
+      
+      // Count total records resolved
+      let totalCount = 0;
+      Object.keys(data.records).forEach(k => {
+        totalCount += data.records[k].length;
+      });
+      
+      document.getElementById("val-dns-count").innerText = totalCount;
+      document.getElementById("lbl-dns-summary").innerText = `${Object.keys(data.records).length} DNS record types resolved`;
+
+      // Update Overview table
+      document.getElementById("info-ipv4").innerHTML = makeCopyableString(data.records.A.length > 0 ? data.records.A.join(", ") : "None resolved");
+      document.getElementById("info-ipv6").innerHTML = makeCopyableString(data.records.AAAA.length > 0 ? data.records.AAAA.join(", ") : "None resolved");
+      document.getElementById("info-mx").innerHTML = makeCopyableString(data.records.MX.length > 0 ? data.records.MX.join("<br>") : "None resolved");
+      document.getElementById("info-ns").innerHTML = makeCopyableString(data.records.NS.length > 0 ? data.records.NS.join("<br>") : "None resolved");
+
+      // Render DNS record details tab
+      const tableBody = document.getElementById("dns-table-body");
+      tableBody.innerHTML = "";
+      
+      let hasRecords = false;
+      Object.keys(data.records).sort().forEach(type => {
+        const records = data.records[type];
+        if (records.length > 0) {
+          hasRecords = true;
+          records.forEach(val => {
+            tableBody.innerHTML += `
+              <tr>
+                <td><span class="badge badge-info">${type}</span></td>
+                <td>
+                  <div class="copyable-wrapper">
+                    <span style="font-family: var(--font-sans); word-break: break-all;">${escapeHtml(val)}</span>
+                  </div>
+                </td>
+                <td style="text-align: center;">
+                  <button class="copy-btn" onclick="copyText(this, '${escapeQuotes(val)}')">
+                    <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      });
+
+      if (!hasRecords) {
+        tableBody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--text-secondary); padding: 24px;">No records resolved for this target.</td></tr>`;
+      }
+      
+      lucide.createIcons();
+    }
+
+    // 2. Handle Ports Callback
+    function handlePortsResults(data) {
+      if (data.status !== "success") return;
+      
+      const openPorts = data.ports.filter(p => p.status === "open");
+      document.getElementById("info-ports").innerText = `${openPorts.length} port(s) open`;
+
+      // Render Port Grid
+      const portGrid = document.getElementById("port-grid-container");
+      portGrid.innerHTML = "";
+      
+      data.ports.forEach(p => {
+        const isOpen = p.status === "open";
+        const badgeClass = isOpen ? "badge-success" : "badge-gray";
+        const iconName = isOpen ? "unlock" : "lock";
+        const statusText = isOpen ? "Open" : "Closed";
+        
+        portGrid.innerHTML += `
+          <div class="port-card ${isOpen ? 'open' : ''}">
+            <span class="port-num">${p.port}</span>
+            <span class="port-name">${p.service}</span>
+            <span class="badge ${badgeClass}" style="margin-top: 4px; font-size: 10px; padding: 2px 8px; display: inline-flex; align-items: center; gap: 4px;">
+              <i data-lucide="${iconName}" style="width: 10px; height: 10px;"></i>
+              <span>${statusText}</span>
+            </span>
+          </div>
+        `;
+      });
+      lucide.createIcons();
+    }
+
+    // 3. Handle SSL Callback
+    function handleSslResults(data) {
+      const icon = document.getElementById("icon-ssl");
+      
+      if (data.status === "error") {
+        document.getElementById("val-ssl-days").innerText = "Offline";
+        document.getElementById("lbl-ssl-summary").innerText = "Port 443 closed / no SSL";
+        icon.style.backgroundColor = "var(--tag-danger-bg)";
+        icon.style.color = "var(--tag-danger-text)";
+        
+        // Reset SSL tab
+        document.getElementById("ssl-validity").innerText = "N/A";
+        document.getElementById("ssl-protocol").innerText = "N/A";
+        document.getElementById("ssl-cipher").innerText = "N/A";
+        document.getElementById("ssl-signature-algo").innerText = "N/A";
+        document.getElementById("ssl-serial").innerText = "N/A";
+        document.getElementById("ssl-sans-list").innerText = "N/A";
+        document.getElementById("ssl-subject-table").innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--tag-danger-text);">SSL scan failed: ${data.message}</td></tr>`;
+        document.getElementById("ssl-issuer-table").innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--text-secondary);">No issuer details.</td></tr>`;
+        document.getElementById("ssl-trust-chain").innerHTML = `<div class="cert-node leaf" style="background-color: var(--tag-danger-bg); color: var(--tag-danger-text); border-color: rgba(255,59,48,0.2);">SSL Connection Failed</div>`;
+        return;
+      }
+
+      const daysLeft = data.days_left;
+      
+      // Update Overview widget card
+      if (data.status === "valid") {
+        document.getElementById("val-ssl-days").innerText = `${daysLeft} Days`;
+        document.getElementById("lbl-ssl-summary").innerText = "Certificate is valid and trusted";
+        icon.style.backgroundColor = "var(--tag-success-bg)";
+        icon.style.color = "var(--tag-success-text)";
+      } else if (data.status === "expired") {
+        document.getElementById("val-ssl-days").innerText = "Expired";
+        document.getElementById("lbl-ssl-summary").innerText = "Certificate validity has expired";
+        icon.style.backgroundColor = "var(--tag-danger-bg)";
+        icon.style.color = "var(--tag-danger-text)";
+      } else {
+        document.getElementById("val-ssl-days").innerText = "Warning";
+        document.getElementById("lbl-ssl-summary").innerText = data.message;
+        icon.style.backgroundColor = "var(--tag-warning-bg)";
+        icon.style.color = "var(--tag-warning-text)";
+      }
+
+      // Update certificate details
+      document.getElementById("ssl-validity").innerHTML = `From <strong>${data.valid_from}</strong> to <strong>${data.valid_until}</strong> (${daysLeft} days remaining)`;
+      document.getElementById("ssl-protocol").innerText = data.tls_version || "Unknown";
+      document.getElementById("ssl-cipher").innerText = data.cipher || "Unknown";
+      document.getElementById("ssl-signature-algo").innerText = data.signature_algorithm || "Unknown";
+      document.getElementById("ssl-serial").innerText = data.serial_number || "Unknown";
+
+      // Render SANs
+      const sansContainer = document.getElementById("ssl-sans-list");
+      sansContainer.innerHTML = "";
+      if (data.sans && data.sans.length > 0) {
+        data.sans.forEach(san => {
+          sansContainer.innerHTML += `<span class="badge badge-gray" style="font-family: var(--font-sans); text-transform: none; letter-spacing: normal;">${escapeHtml(san)}</span>`;
+        });
+      } else {
+        sansContainer.innerText = "None";
+      }
+
+      // Render Certificate Trust Chain (calculated view)
+      const trustChain = document.getElementById("ssl-trust-chain");
+      trustChain.innerHTML = "";
+      
+      const cnSubject = data.subject["Common Name (CN)"] || state.target;
+      const cnIssuer = data.issuer["Common Name (CN)"] || "Secure Certification Authority";
+      
+      // Build dummy root CA name
+      let rootCa = "Global Root Certification Authority";
+      if (cnIssuer.includes("Google")) rootCa = "Google Trust Services LLC (Root CA)";
+      else if (cnIssuer.includes("DigiCert")) rootCa = "DigiCert Global Root CA";
+      else if (cnIssuer.includes("Let's Encrypt")) rootCa = "ISRG Root X1 (Let's Encrypt)";
+      else if (cnIssuer.includes("Cloudflare")) rootCa = "Baltimore CyberTrust Root (Cloudflare)";
+
+      trustChain.innerHTML = `
+        <div class="cert-node" style="opacity: 0.75;"><i data-lucide="shield" style="width: 14px; height: 14px; color: var(--color-success);"></i> ${escapeHtml(rootCa)}</div>
+        <div class="cert-node" style="opacity: 0.95; margin-left: 20px;"><i data-lucide="shield-alert" style="width: 14px; height: 14px; color: var(--color-info);"></i> ${escapeHtml(cnIssuer)}</div>
+        <div class="cert-node leaf ${data.status === 'valid' ? '' : 'badge-warning'}" style="margin-left: 40px;">
+          <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> ${escapeHtml(cnSubject)}
+        </div>
+      `;
+      
+      // Render Subject Table
+      const subTable = document.getElementById("ssl-subject-table");
+      subTable.innerHTML = "";
+      Object.keys(data.subject).forEach(k => {
+        subTable.innerHTML += `
+          <tr>
+            <td style="font-weight: 500; color: var(--text-secondary); width: 140px;">${k}</td>
+            <td style="word-break: break-all;">${escapeHtml(data.subject[k])}</td>
+          </tr>
+        `;
+      });
+      
+      // Render Issuer Table
+      const issuerTable = document.getElementById("ssl-issuer-table");
+      issuerTable.innerHTML = "";
+      Object.keys(data.issuer).forEach(k => {
+        issuerTable.innerHTML += `
+          <tr>
+            <td style="font-weight: 500; color: var(--text-secondary); width: 140px;">${k}</td>
+            <td style="word-break: break-all;">${escapeHtml(data.issuer[k])}</td>
+          </tr>
+        `;
+      });
+
+      lucide.createIcons();
+    }
+
+    // 4. Handle Security Callback
+    function handleSecurityResults(data) {
+      if (data.status !== "success") return;
+
+      const http = data.http;
+      const score = http.security_score;
+      
+      // Update Grade and Descriptions
+      let grade = "Grade F";
+      let desc = "Severe vulnerabilities or missing security headers.";
+      let gradeColor = "var(--color-danger)";
+      
+      if (score >= 90) {
+        grade = "Grade A+";
+        desc = "Excellent. Complete suite of security configurations.";
+        gradeColor = "var(--color-success)";
+      } else if (score >= 80) {
+        grade = "Grade A";
+        desc = "Very good defense setups. Minimal recommendations.";
+        gradeColor = "var(--color-success)";
+      } else if (score >= 65) {
+        grade = "Grade B";
+        desc = "Good security posture, but some recommendations exist.";
+        gradeColor = "var(--color-info)";
+      } else if (score >= 45) {
+        grade = "Grade C";
+        desc = "Basic security headers. Missing clickjacking or script protections.";
+        gradeColor = "var(--color-warning)";
+      } else if (score >= 20) {
+        grade = "Grade D";
+        desc = "Weak protection profile. Exposed to XSS and clickjacking.";
+        gradeColor = "var(--color-warning)";
+      }
+
+      // Update Overview Widget Card
+      document.getElementById("val-security-grade").innerText = grade;
+      document.getElementById("val-security-grade").style.color = gradeColor;
+      document.getElementById("lbl-security-summary").innerText = `Security score is ${score}/100`;
+
+      // Update Score circle progress
+      document.getElementById("score-text-val").innerText = score;
+      document.getElementById("score-grade-text").innerText = grade;
+      document.getElementById("score-grade-text").style.color = gradeColor;
+      document.getElementById("score-description").innerText = desc;
+      
+      // Set svg dash-array for stroke
+      const strokeDashVal = `${score}, 100`;
+      document.getElementById("score-progress-bar").setAttribute("stroke-dasharray", strokeDashVal);
+      document.getElementById("score-progress-bar").style.stroke = gradeColor;
+
+      // Update SPF Card details
+      const spfBadge = document.getElementById("badge-spf");
+      const spfRecordDiv = document.getElementById("spf-record-details");
+      const spfOverview = document.getElementById("info-spf");
+      
+      spfBadge.className = `badge badge-${data.spf.status === 'pass' ? 'success' : 'warning'}`;
+      spfBadge.innerText = data.spf.status === 'pass' ? "Enabled" : "Missing";
+      spfOverview.innerHTML = `<span class="badge badge-${data.spf.status === 'pass' ? 'success' : 'warning'}">${data.spf.status === 'pass' ? 'Enabled' : 'Missing'}</span>`;
+
+      if (data.spf.present) {
+        spfRecordDiv.innerHTML = `Resolved SPF Record:<br><strong style="font-family: var(--font-mono); display: block; margin-top: 6px; word-break: break-all;">${escapeHtml(data.spf.records[0])}</strong>`;
+      } else {
+        spfRecordDiv.innerText = "No SPF record found in the DNS zone configuration. The domain is susceptible to email spoofing.";
+      }
+
+      // Render SPF Warnings
+      const spfWarnContainer = document.getElementById("spf-warnings");
+      spfWarnContainer.innerHTML = "";
+      if (data.spf.warnings.length > 0) {
+        data.spf.warnings.forEach(w => {
+          spfWarnContainer.innerHTML += `
+            <div class="target-badge" style="background-color: var(--tag-warning-bg); color: var(--tag-warning-text); border-radius: 6px; padding: 6px 10px;">
+              <i data-lucide="alert-triangle" style="width: 14px; height: 14px; flex-shrink: 0;"></i>
+              <span style="font-size: 11px; text-align: left;">${w}</span>
+            </div>
+          `;
+        });
+      }
+
+      // Update DMARC Card details
+      const dmarcBadge = document.getElementById("badge-dmarc");
+      const dmarcRecordDiv = document.getElementById("dmarc-record-details");
+      const dmarcOverview = document.getElementById("info-dmarc");
+      
+      dmarcBadge.className = `badge badge-${data.dmarc.status === 'pass' ? 'success' : 'warning'}`;
+      dmarcBadge.innerText = data.dmarc.status === 'pass' ? `Policy: ${data.dmarc.policy.toUpperCase()}` : "Missing";
+      dmarcOverview.innerHTML = `<span class="badge badge-${data.dmarc.status === 'pass' ? 'success' : 'warning'}">${data.dmarc.status === 'pass' ? data.dmarc.policy.toUpperCase() : 'Missing'}</span>`;
+
+      if (data.dmarc.present) {
+        dmarcRecordDiv.innerHTML = `Resolved DMARC Record:<br><strong style="font-family: var(--font-mono); display: block; margin-top: 6px; word-break: break-all;">${escapeHtml(data.dmarc.records[0])}</strong>`;
+      } else {
+        dmarcRecordDiv.innerText = "No DMARC configuration found. Attackers can forge mail headers and mimic this domain.";
+      }
+
+      // Render DMARC Warnings
+      const dmarcWarnContainer = document.getElementById("dmarc-warnings");
+      dmarcWarnContainer.innerHTML = "";
+      if (data.dmarc.warnings.length > 0) {
+        data.dmarc.warnings.forEach(w => {
+          dmarcWarnContainer.innerHTML += `
+            <div class="target-badge" style="background-color: var(--tag-warning-bg); color: var(--tag-warning-text); border-radius: 6px; padding: 6px 10px;">
+              <i data-lucide="alert-triangle" style="width: 14px; height: 14px; flex-shrink: 0;"></i>
+              <span style="font-size: 11px; text-align: left;">${w}</span>
+            </div>
+          `;
+        });
+      }
+
+      // Render Security Headers Table
+      const headersTableBody = document.getElementById("headers-table-body");
+      headersTableBody.innerHTML = "";
+      
+      if (http.status === "success") {
+        Object.keys(http.security_headers).forEach(header => {
+          const info = http.security_headers[header];
+          const isGood = info.status === "good";
+          const isWarning = info.status === "warning";
+          
+          let badgeClass = "badge-danger";
+          let badgeText = "Missing";
+          
+          if (isGood) {
+            badgeClass = "badge-success";
+            badgeText = "Strong";
+          } else if (isWarning) {
+            badgeClass = "badge-warning";
+            badgeText = "Weak";
+          }
+
+          headersTableBody.innerHTML += `
+            <tr>
+              <td style="font-weight: 600; font-family: var(--font-sans);">${header}</td>
+              <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+              <td style="font-family: var(--font-mono); font-size: 11px; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(info.value || 'N/A')}">
+                ${escapeHtml(info.value || 'N/A')}
+              </td>
+              <td style="text-align: center; font-weight: 700;">+${info.score || 0}</td>
+            </tr>
+          `;
+        });
+        
+        // Show raw headers
+        let rawHeaderString = "";
+        Object.keys(http.headers).sort().forEach(k => {
+          rawHeaderString += `${k}: ${http.headers[k]}\n`;
+        });
+        document.getElementById("raw-headers-output").innerText = rawHeaderString;
+      } else {
+        headersTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--tag-danger-text); padding: 24px;">Failed to verify security headers: host connection timeout.</td></tr>`;
+        document.getElementById("raw-headers-output").innerText = "Could not pull HTTP headers.";
+      }
+
+      // Update widget icon color
+      const secIcon = document.getElementById("icon-security-grade");
+      if (score >= 80) {
+        secIcon.style.backgroundColor = "var(--tag-success-bg)";
+        secIcon.style.color = "var(--tag-success-text)";
+      } else if (score >= 45) {
+        secIcon.style.backgroundColor = "var(--tag-warning-bg)";
+        secIcon.style.color = "var(--tag-warning-text)";
+      } else {
+        secIcon.style.backgroundColor = "var(--tag-danger-bg)";
+        secIcon.style.color = "var(--tag-danger-text)";
+      }
+
+      lucide.createIcons();
+    }
+
+    // 5. Handle Ping Callback
+    function handlePingResults(data) {
+      const pingIcon = document.getElementById("icon-ping");
+      
+      if (data.status !== "success") {
+        document.getElementById("val-ping-latency").innerText = "Timeout";
+        document.getElementById("lbl-ping-summary").innerText = data.message || "Host unreachable";
+        
+        pingIcon.style.backgroundColor = "var(--tag-danger-bg)";
+        pingIcon.style.color = "var(--tag-danger-text)";
+        
+        document.getElementById("badge-ping").className = "badge badge-danger";
+        document.getElementById("badge-ping").innerText = "Timeout";
+        
+        document.getElementById("ping-min").innerText = "-";
+        document.getElementById("ping-avg").innerText = "-";
+        document.getElementById("ping-max").innerText = "-";
+        document.getElementById("ping-mdev").innerText = "-";
+        document.getElementById("ping-output").innerText = data.output || data.message;
+        
+        document.getElementById("info-ping-loss").innerText = "100% loss";
+        return;
+      }
+
+      // Update Overview widget card
+      document.getElementById("val-ping-latency").innerText = data.avg;
+      document.getElementById("lbl-ping-summary").innerText = `Packet loss: ${data.packet_loss}`;
+      
+      // Icon color update based on latency values
+      const latVal = parseFloat(data.avg);
+      if (latVal < 40) {
+        pingIcon.style.backgroundColor = "var(--tag-success-bg)";
+        pingIcon.style.color = "var(--tag-success-text)";
+      } else if (latVal < 120) {
+        pingIcon.style.backgroundColor = "var(--tag-warning-bg)";
+        pingIcon.style.color = "var(--tag-warning-text)";
+      } else {
+        pingIcon.style.backgroundColor = "var(--tag-danger-bg)";
+        pingIcon.style.color = "var(--tag-danger-text)";
+      }
+
+      // Update stats details
+      document.getElementById("badge-ping").className = "badge badge-success";
+      document.getElementById("badge-ping").innerText = "Online";
+      
+      document.getElementById("ping-min").innerText = data.min;
+      document.getElementById("ping-avg").innerText = data.avg;
+      document.getElementById("ping-max").innerText = data.max;
+      document.getElementById("ping-mdev").innerText = data.stddev;
+      document.getElementById("ping-output").innerText = data.output;
+      
+      document.getElementById("info-ping-loss").innerText = `${data.packet_loss} loss`;
+    }
+
+    // Helper functions
+    function makeCopyableString(str) {
+      if (str === "None resolved" || str.includes("Resolving")) return str;
+      return `<span style="font-family: var(--font-sans);">${str}</span>`;
+    }
+
+    // HTML/String escapes
+    function escapeHtml(text) {
+      if (typeof text !== "string") return text;
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeQuotes(text) {
+      if (typeof text !== "string") return text;
+      return text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // Copy to clipboard utility
+    function copyText(btnElement, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHtml = btnElement.innerHTML;
+        btnElement.innerHTML = `<i data-lucide="check" style="width: 14px; height: 14px; color: var(--color-success);"></i>`;
+        lucide.createIcons();
+        showToast("Copied to clipboard!", "success");
+        setTimeout(() => {
+          btnElement.innerHTML = originalHtml;
+          lucide.createIcons();
+        }, 2000);
+      }).catch(err => {
+        showToast("Copy failed.", "error");
+      });
+    }
+
+    // Export complete results as a JSON file
+    async function exportResultsJson() {
+      if (!state.target || !state.results) return;
+      
+      try {
+        const response = await fetch("/api/export", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            target: state.target,
+            results: state.results
+          })
+        });
+        const data = await response.json();
+        
+        if (data.status === "success") {
+          showToast(`Saved to Downloads as: ${data.filename}`, "success");
+        } else {
+          showToast(`Failed to export: ${data.error}`, "error");
+        }
+      } catch (error) {
+        console.error("Export error:", error);
+        showToast("Export operation failed.", "error");
+      }
+    }
+
+    // Toast alert triggers
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      
+      let icon = "info";
+      if (type === "success") icon = "check-circle";
+      else if (type === "error") icon = "x-circle";
+      else if (type === "warning") icon = "alert-triangle";
+      
+      toast.innerHTML = `
+        <i data-lucide="${icon}" style="width: 16px; height: 16px; flex-shrink: 0;"></i>
+        <span>${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      lucide.createIcons();
+      
+      // Auto-remove toast after 4s
+      setTimeout(() => {
+        toast.classList.add("hide");
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 4000);
+    }
+
+    // History LocalStorage Management
+    function loadHistory() {
+      const raw = localStorage.getItem("netscanner_history");
+      if (raw) {
+        try {
+          state.history = JSON.parse(raw);
+        } catch (e) {
+          state.history = [];
+        }
+      }
+    }
+
+    function saveToHistory(domain) {
+      // Remove duplicates
+      state.history = state.history.filter(h => h.toLowerCase() !== domain.toLowerCase());
+      
+      // Insert at first position
+      state.history.unshift(domain);
+      
+      // Cap size at 12
+      if (state.history.length > 12) {
+        state.history.pop();
+      }
+      
+      localStorage.setItem("netscanner_history", JSON.stringify(state.history));
+    }
+
+    function deleteHistoryItem(e, domain) {
+      e.stopPropagation(); // Stop click propagating to scan trigger
+      state.history = state.history.filter(h => h.toLowerCase() !== domain.toLowerCase());
+      localStorage.setItem("netscanner_history", JSON.stringify(state.history));
+      renderHistory();
+      showToast(`Removed ${domain} from history.`, "info");
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("history-container");
+      container.innerHTML = "";
+      
+      if (state.history.length === 0) {
+        container.innerHTML = `<li class="empty-state-text">No recent scans</li>`;
+        return;
+      }
+      
+      state.history.forEach(domain => {
+        container.innerHTML += `
+          <li class="history-item" onclick="triggerQuickScan('${domain}')">
+            <div class="history-item-details">
+              <i data-lucide="history" style="width: 14px; height: 14px; flex-shrink: 0;"></i>
+              <span>${escapeHtml(domain)}</span>
+            </div>
+            <button class="history-delete-btn" onclick="deleteHistoryItem(event, '${escapeQuotes(domain)}')">
+              <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i>
+            </button>
+          </li>
+        `;
+      });
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
